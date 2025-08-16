@@ -49,63 +49,144 @@ export default function Home() {
       title: "Kitchen sink leak repair",
       location: "Unit 105A Kitchen",
       dueDate: "2025-01-19",
-      image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop",
+      summary: "Kitchen sink leak repair - water damage under cabinet",
+      description: "Tenant reported water pooling under the kitchen sink. Upon inspection, found loose connection at the P-trap and worn out rubber gasket. Water has been dripping for several days causing minor water damage to the cabinet floor. Need to tighten connections and replace gasket to prevent further damage.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "Plumbing",
+      priority: "Medium",
+      assignor: "Sarah Martinez",
+      assignee: "Mike Thompson",
+      status: "Pending"
     },
     {
       id: 3,
       title: "Replace broken window screen",
       location: "Unit 312C Living Room",
       dueDate: "2025-01-20",
-      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1448630360428-65456885c650?w=400&h=300&fit=crop",
+      summary: "Replace broken window screen in living room",
+      description: "Living room window screen has multiple tears and one corner is completely detached from the frame. This is allowing insects to enter the unit and compromising air quality. Need to measure the window frame and install a new screen with proper corner tension.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "General Maintenance",
+      priority: "Low",
+      assignor: "Sarah Martinez",
+      assignee: "Carlos Rivera",
+      status: "Scheduled"
     },
     {
       id: 4,
       title: "AC unit not cooling",
       location: "Unit 208D Bedroom",
       dueDate: "2025-01-21",
-      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1604709177225-055f99402ea3?w=400&h=300&fit=crop",
+      summary: "AC unit not cooling effectively in bedroom",
+      description: "Tenant reports that the bedroom AC unit is running but not cooling the room adequately. Air is blowing but feels warm. Likely needs refrigerant check, filter replacement, or there could be a blocked condenser. Unit is 3 years old and under warranty.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "HVAC",
+      priority: "High",
+      assignor: "Sarah Martinez",
+      assignee: "Alex Johnson",
+      status: "In Progress"
     },
     {
       id: 5,
       title: "Repair garage door opener",
       location: "Unit 415B Garage",
       dueDate: "2025-01-22",
-      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1558436287-ae0a063eb128?w=400&h=300&fit=crop",
+      summary: "Garage door opener malfunction - remote not working",
+      description: "Garage door opener responds intermittently to remote control. Sometimes requires multiple button presses. Motor sounds normal when operating. Likely issue with remote signal receiver or battery in remote needs replacement. May need to reprogram remote.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "Electrical",
+      priority: "Medium",
+      assignor: "Sarah Martinez",
+      assignee: "David Kim",
+      status: "Scheduled"
     },
     {
       id: 6,
       title: "Fix water heater temperature",
       location: "Unit 107A Utility Room",
       dueDate: "2025-01-23",
-      image: "https://images.unsplash.com/photo-1565538420870-da08ff96a207?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1565538420870-da08ff96a207?w=400&h=300&fit=crop",
+      summary: "Water heater not maintaining proper temperature",
+      description: "Tenant reports inconsistent hot water temperature. Water heater seems to work intermittently. Sometimes hot water runs out quickly, other times water doesn't get hot enough. May need thermostat adjustment or heating element replacement.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "Plumbing",
+      priority: "Medium",
+      assignor: "Sarah Martinez",
+      assignee: "Mike Thompson",
+      status: "Pending"
     },
     {
       id: 7,
       title: "Patch drywall hole",
       location: "Unit 203C Hallway",
       dueDate: "2025-01-24",
-      image: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?w=400&h=300&fit=crop",
+      summary: "Large hole in hallway drywall needs patching",
+      description: "Accidental damage to hallway wall resulted in a hole approximately 6 inches in diameter. Hole goes through to the other side of the wall. Need to patch with mesh, apply joint compound, sand smooth, and repaint to match existing wall color.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "General Maintenance",
+      priority: "Medium",
+      assignor: "Sarah Martinez",
+      assignee: "Carlos Rivera",
+      status: "Scheduled"
     },
     {
       id: 8,
       title: "Replace broken doorbell",
       location: "Unit 306B Front Door",
       dueDate: "2025-01-25",
-      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop",
+      summary: "Doorbell button replacement needed",
+      description: "Front door doorbell button is stuck in pressed position and continuously rings. Button appears to be damaged from weather exposure. Need to replace the doorbell button and check wiring connections to ensure proper functionality.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "Electrical",
+      priority: "Medium",
+      assignor: "Sarah Martinez",
+      assignee: "David Kim",
+      status: "Pending"
     },
     {
       id: 9,
       title: "Fix bedroom door hinge",
       location: "Unit 410D Guest Room",
       dueDate: "2025-01-26",
-      image: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=400&h=300&fit=crop",
+      summary: "Guest room door hinge is loose and squeaking",
+      description: "Guest room door hinge has become loose causing the door to sag and squeak loudly when opened or closed. Door doesn't close properly and rubs against the frame. Need to tighten hinge screws and possibly replace with longer screws for better hold.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "General Maintenance",
+      priority: "Low",
+      assignor: "Sarah Martinez",
+      assignee: "Carlos Rivera",
+      status: "Pending"
     },
     {
       id: 10,
       title: "Unclog bathroom drain",
       location: "Unit 502A Guest Bath",
       dueDate: "2025-01-27",
-      image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=400&h=300&fit=crop"
+      image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=400&h=300&fit=crop",
+      summary: "Guest bathroom drain completely blocked",
+      description: "Guest bathroom sink drain is completely clogged and water is not draining at all. Tenant reports slow drainage for the past week that has now stopped completely. Likely hair and soap buildup. May need to snake the drain or remove P-trap for cleaning.",
+      project: "180 Maiden Lane",
+      address: "180 Maiden Lane\nNew York, NY 10012",
+      trade: "Plumbing",
+      priority: "High",
+      assignor: "Sarah Martinez",
+      assignee: "Mike Thompson",
+      status: "Urgent"
     }
   ];
 
@@ -345,14 +426,14 @@ export default function Home() {
               fill
               className="object-cover"
             />
-            <div 
-              className="absolute inset-0 backdrop-blur-xl bg-black/70" 
+            <div
+              className="absolute inset-0 backdrop-blur-xl bg-black/70"
               style={{ height: contentHeight > 0 ? `${contentHeight}px` : '100vh' }}
             />
           </div>
 
           {/* Content */}
-          <div 
+          <div
             className="relative min-h-screen pb-24 p-6 pt-16 text-white"
             ref={(el) => {
               if (el) {
