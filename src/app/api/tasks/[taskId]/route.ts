@@ -117,8 +117,8 @@ async function processImageFile(file: File, firstImageWithGps: string | null): P
   
   // Analyze image with GPT-4 Vision
   const imageAnalysis = await analyzeImageWithGPT4Vision(
-    `file://${filePath}`,
-    "PLACEHOLDER: Analyze this maintenance image and describe the issue"
+    filePath,
+    "Analyze this maintenance image and describe what maintenance issue or repair work is needed. Include details about visible damage, wear, or problems that require attention."
   );
 
   return {
@@ -307,10 +307,10 @@ async function updateTaskWithResults(
 // Main endpoint
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { taskId: string } }
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
   try {
-    const { taskId } = params;
+    const { taskId } = await params;
     const { action } = await request.json();
 
     if (action !== 'process_with_ai') {

@@ -1,4 +1,4 @@
-import exifr from 'exifr';
+const exifr = require('exifr');
 import { promises as fs } from 'fs';
 
 export interface LocationData {
@@ -30,6 +30,14 @@ export interface ExifData {
 export async function extractExifData(filePath: string): Promise<ExifData | null> {
   try {
     console.log(`Extracting EXIF data from: ${filePath}`);
+    
+    // Check if file exists first
+    try {
+      await fs.access(filePath);
+    } catch (accessError) {
+      console.error(`File not accessible: ${filePath}`);
+      return null;
+    }
     
     const exifData = await exifr.parse(filePath);
     

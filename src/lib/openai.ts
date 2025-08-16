@@ -1,4 +1,6 @@
 import OpenAI from 'openai';
+import { promises as fs } from 'fs';
+import path from 'path';
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -55,10 +57,18 @@ export async function transcribeAudioWithWhisper(audioBuffer: Buffer, filename: 
 }
 
 // Vision Analysis (for images)
-export async function analyzeImageWithGPT4Vision(imageUrl: string, prompt: string) {
+export async function analyzeImageWithGPT4Vision(imagePath: string, prompt: string) {
   try {
+    // Read image file and convert to base64
+    const imageBuffer = await fs.readFile(imagePath);
+    const base64Image = imageBuffer.toString('base64');
+    const mimeType = path.extname(imagePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+    const base64Url = `data:${mimeType};base64,${base64Image}`;
+    
+    console.log(`Analyzing image with GPT-4 Vision: ${path.basename(imagePath)}`);
+    
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "user",
@@ -67,7 +77,7 @@ export async function analyzeImageWithGPT4Vision(imageUrl: string, prompt: strin
             {
               type: "image_url",
               image_url: {
-                url: imageUrl,
+                url: base64Url,
               },
             },
           ],
