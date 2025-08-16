@@ -3,6 +3,94 @@ import { PrismaClient, FileType } from '@/generated/prisma';
 
 const prisma = new PrismaClient();
 
+// GET /api/tasks - Fetch latest tasks
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const limit = parseInt(searchParams.get('limit') || '30');
+    const offset = parseInt(searchParams.get('offset') || '0');
+
+    const tasks = await prisma.task.findMany({
+      take: limit,
+      skip: offset,
+      orderBy: {
+        created_at: 'desc'
+      },
+      include: {
+        task_files: {
+          include: {
+            file: true
+          }
+        }
+      }
+    });
+
+    // Transform tasks to include file URLs and primary media
+    const transformedTasks = tasks.map(task => {
+      // Convert file paths to public URLs
+      const filesWithUrls = task.task_files.map(taskFile => {
+        const file = taskFile.file;
+        const relativePath = file.path.replace(/^\.files\//, '');
+        const publicUrl = `/api/files/${relativePath}`;
+        
+        return {
+          id: file.id,
+          filename: file.name,
+          type: file.type,
+          size: file.size,
+          url: publicUrl,
+          uploadedAt: file.created_at
+        };
+      });
+
+      // Find primary media (video first, then first image)
+      const videos = filesWithUrls.filter(f => f.type === 'video');
+      const images = filesWithUrls.filter(f => f.type === 'image');
+      const primaryMedia = videos.length > 0 ? videos[0] : (images.length > 0 ? images[0] : null);
+
+      return {
+        id: task.uuid,
+        title: task.title,
+        summary: task.summary,
+        description: task.description,
+        location: task.location,
+        street: task.street,
+        state: task.state,
+        zip: task.zip,
+        trade: task.trade,
+        priority: task.priority,
+        status: task.status,
+        projectName: task.project_name,
+        assignor: task.assignor,
+        assignee: task.assignee,
+        dueDate: task.due_date,
+        createdAt: task.created_at,
+        updatedAt: task.updated_at,
+        files: filesWithUrls,
+        primaryMedia: primaryMedia,
+        fileCount: filesWithUrls.length
+      };
+    });
+
+    return NextResponse.json({
+      success: true,
+      tasks: transformedTasks,
+      total: transformedTasks.length,
+      limit,
+      offset
+    });
+
+  } catch (error) {
+    console.error('Error fetching tasks:', error);
+    return NextResponse.json(
+      { error: 'Failed to fetch tasks', details: error },
+      { status: 500 }
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const data = await request.json();

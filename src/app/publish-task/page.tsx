@@ -2,13 +2,70 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 
+interface TaskData {
+  id: string;
+  title: string;
+  summary: string;
+  description: string;
+  location: string;
+  street: string;
+  state: string;
+  zip: string;
+  trade: string;
+  priority: string;
+  status: string;
+  projectName: string;
+  assignor: string;
+  assignee: string;
+  dueDate: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface FileData {
+  id: string;
+  filename: string;
+  type: 'image' | 'video' | 'audio';
+  size: number;
+  url: string;
+  uploadedAt: string;
+}
+
+interface AnalysisData {
+  images: Array<{
+    filename: string;
+    analysis: string;
+    hasGpsData?: boolean;
+  }>;
+  videos: Array<{
+    filename: string;
+    transcription: string;
+  }>;
+  audio: Array<{
+    filename: string;
+    transcription: string;
+  }>;
+}
+
+interface LocationData {
+  coordinates: {
+    latitude: number;
+    longitude: number;
+  };
+  address: any;
+  extractedFrom: string;
+}
+
 export default function PublishTask() {
-  const [dueDate, setDueDate] = useState("September 12, 2025");
   const [isGenerating, setIsGenerating] = useState<boolean>(true);
   const [taskId, setTaskId] = useState<string | null>(null);
+  const [taskData, setTaskData] = useState<TaskData | null>(null);
+  const [files, setFiles] = useState<FileData[]>([]);
+  const [primaryMedia, setPrimaryMedia] = useState<FileData | null>(null);
+  const [analysis, setAnalysis] = useState<AnalysisData | null>(null);
+  const [locationData, setLocationData] = useState<LocationData | null>(null);
   
   const searchParams = useSearchParams();
 
@@ -42,6 +99,11 @@ export default function PublishTask() {
       
       if (response.ok) {
         console.log('Task processed with AI:', result);
+        setTaskData(result.task);
+        setFiles(result.files || []);
+        setPrimaryMedia(result.primaryMedia || null);
+        setAnalysis(result.analysis || null);
+        setLocationData(result.locationData || null);
       } else {
         console.error('Failed to process task:', result.error);
       }
@@ -49,6 +111,47 @@ export default function PublishTask() {
       console.error('Error processing task:', error);
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const getAudioTranscription = () => {
+    if (!analysis) return null;
+    
+    // Combine all transcriptions from videos and audio
+    const allTranscriptions = [
+      ...analysis.videos.map(v => v.transcription),
+      ...analysis.audio.map(a => a.transcription)
+    ].filter(Boolean);
+
+    return allTranscriptions.length > 0 ? allTranscriptions.join(' ') : null;
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority?.toLowerCase()) {
+      case 'high':
+      case 'urgent':
+        return 'text-red-400';
+      case 'medium':
+        return 'text-yellow-400';
+      case 'low':
+        return 'text-green-400';
+      default:
+        return 'text-gray-400';
     }
   };
 
@@ -79,6 +182,7 @@ export default function PublishTask() {
           </div>
         </div>
       )}
+
       {/* Header */}
       <header className="flex items-center p-4 border-b border-gray-800">
         <Link href="/generate-task" className="mr-4">
@@ -90,158 +194,201 @@ export default function PublishTask() {
       </header>
 
       <main className="px-4 py-6 pb-32">
-        {/* Video Section */}
-        <div className="mb-6">
-          <p className="text-gray-400 text-sm mb-2">Video</p>
-          <div className="relative w-full h-48 bg-gray-800 rounded-lg overflow-hidden">
-            <Image
-              src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&h=400&fit=crop"
-              alt="Toilet video"
-              fill
-              className="object-cover"
-            />
-            <div className="absolute top-3 right-3 bg-white rounded-full p-2">
-              <svg className="w-5 h-5 text-cyan-500" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z" />
+        {/* Primary Media Section */}
+        {primaryMedia && (
+          <div className="mb-6">
+            <p className="text-gray-400 text-sm mb-2">
+              {primaryMedia.type === 'video' ? 'Video' : 'Image'}
+            </p>
+            <div className="relative w-full h-48 bg-gray-800 rounded-lg overflow-hidden">
+              {primaryMedia.type === 'video' ? (
+                <video
+                  src={primaryMedia.url}
+                  className="w-full h-full object-cover"
+                  controls
+                  poster={primaryMedia.url}
+                />
+              ) : (
+                <img
+                  src={primaryMedia.url}
+                  alt={primaryMedia.filename}
+                  className="w-full h-full object-cover"
+                />
+              )}
+              {primaryMedia.type === 'video' && (
+                <div className="absolute top-3 right-3 bg-white rounded-full p-2">
+                  <svg className="w-5 h-5 text-cyan-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Task Summary */}
+        {taskData?.summary && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Task summary</h2>
+            <p className="text-white">{taskData.summary}</p>
+          </div>
+        )}
+
+        {/* Task Description */}
+        {taskData?.description && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Task description</h2>
+            <p className="text-gray-300 text-sm leading-relaxed">
+              {taskData.description}
+            </p>
+          </div>
+        )}
+
+        {/* Location */}
+        {taskData?.location && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Location</h2>
+            <div className="bg-gray-800 rounded-lg p-3">
+              <p className="text-white">{taskData.location}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Project */}
+        {taskData?.projectName && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Project</h2>
+            <div className="bg-gray-800 rounded-lg p-3">
+              <p className="text-white">{taskData.projectName}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Address */}
+        {(taskData?.street || taskData?.state || taskData?.zip) && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Address</h2>
+            <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
+              <p className="text-white">
+                {[taskData.street, taskData.state, taskData.zip].filter(Boolean).join(', ')}
+                {locationData && (
+                  <span className="block text-xs text-gray-400 mt-1">
+                    GPS: {locationData.extractedFrom}
+                  </span>
+                )}
+              </p>
+              <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
           </div>
-        </div>
-
-        {/* Task Summary */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Task summary</h2>
-          <p className="text-white">Toilet not flushing properly in Unit 204B - water continuously running</p>
-        </div>
-
-        {/* Task Description */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Task description</h2>
-          <p className="text-gray-300 text-sm leading-relaxed">
-            Tenant reports that the toilet in the master bathroom is not flushing completely and water keeps running after flush. Upon initial inspection, it appears the flapper valve is warped and not sealing properly. The valve may also need adjustment. Water level seems normal. This is affecting the tenant&apos;s daily routine and potentially wasting water. Need to replace flapper valve and adjust chain tension to restore proper function.
-          </p>
-        </div>
-
-        {/* Location */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Location</h2>
-          <div className="bg-gray-800 rounded-lg p-3">
-            <p className="text-white">Unit 204B Master bath</p>
-          </div>
-        </div>
-
-        {/* Project */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Project</h2>
-          <select className="w-full bg-gray-800 rounded-lg p-3 text-white appearance-none cursor-pointer">
-            <option>180 Maiden Lane</option>
-          </select>
-        </div>
-
-        {/* Address */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Address</h2>
-          <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
-            <p className="text-white">180 Maiden Lane New York, NY 10012</p>
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </div>
-        </div>
+        )}
 
         {/* Trade */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Trade</h2>
-          <select className="w-full bg-gray-800 rounded-lg p-3 text-white appearance-none cursor-pointer">
-            <option>Plumbing</option>
-          </select>
-        </div>
+        {taskData?.trade && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Trade</h2>
+            <div className="bg-gray-800 rounded-lg p-3">
+              <p className="text-white">{taskData.trade}</p>
+            </div>
+          </div>
+        )}
 
         {/* Priority */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Priority</h2>
-          <select className="w-full bg-gray-800 rounded-lg p-3 text-white appearance-none cursor-pointer">
-            <option value="high" className="text-orange-400">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
-        </div>
+        {taskData?.priority && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Priority</h2>
+            <div className="bg-gray-800 rounded-lg p-3">
+              <p className={`font-medium ${getPriorityColor(taskData.priority)}`}>
+                {taskData.priority}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Assignor */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Assignor</h2>
-          <select className="w-full bg-gray-800 rounded-lg p-3 text-white appearance-none cursor-pointer">
-            <option>Sarah Martinez - Property Manager</option>
-          </select>
-        </div>
+        {taskData?.assignor && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Assignor</h2>
+            <div className="bg-gray-800 rounded-lg p-3">
+              <p className="text-white">{taskData.assignor}</p>
+            </div>
+          </div>
+        )}
 
         {/* Assignee */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Assignee</h2>
-          <select className="w-full bg-gray-800 rounded-lg p-3 text-white appearance-none cursor-pointer">
-            <option>Mike Thompson - Plumber</option>
-          </select>
-        </div>
+        {taskData?.assignee && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Assignee</h2>
+            <div className="bg-gray-800 rounded-lg p-3">
+              <p className="text-white">{taskData.assignee}</p>
+            </div>
+          </div>
+        )}
 
         {/* Due Date */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Due date</h2>
-          <button className="w-full bg-gray-800 rounded-lg p-3 text-white flex items-center justify-between">
-            <div className="flex items-center">
+        {taskData?.dueDate && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Due date</h2>
+            <div className="bg-gray-800 rounded-lg p-3 flex items-center">
               <svg className="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span>{dueDate}</span>
+              <span className="text-white">{formatDate(taskData.dueDate)}</span>
             </div>
-          </button>
-        </div>
+          </div>
+        )}
 
         {/* Uploaded Content */}
-        <div className="mb-6">
-          <h2 className="text-gray-400 text-sm mb-2">Uploaded content</h2>
-          <div className="space-y-2 mb-4">
-            <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
-              <div className="flex items-center">
-                <svg className="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span className="text-sm">20240828_062808_AUQ.HEIC</span>
-              </div>
-              <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
-              <div className="flex items-center">
-                <svg className="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span className="text-sm">52140828_062808_AUQ.mov</span>
-              </div>
-              <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
+        {files.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-gray-400 text-sm mb-2">Uploaded content</h2>
+            <div className="space-y-2 mb-4">
+              {files.map((file, index) => (
+                <div key={index} className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
+                  <div className="flex items-center">
+                    <svg className="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      {file.type === 'image' ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      ) : file.type === 'video' ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      ) : (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      )}
+                    </svg>
+                    <div>
+                      <span className="text-sm text-white block">{file.filename}</span>
+                      <span className="text-xs text-gray-400">{formatFileSize(file.size)}</span>
+                    </div>
+                  </div>
+                  <a 
+                    href={file.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                </div>
+              ))}
             </div>
           </div>
-          
-          <button className="w-full bg-gray-800 rounded-lg p-3 flex items-center justify-center text-gray-400 hover:bg-gray-700 transition-colors">
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <span>Upload additional content</span>
-          </button>
-        </div>
+        )}
 
         {/* Audio Transcript */}
-        <div className="mb-8">
-          <h2 className="text-gray-400 text-sm mb-2">Audio transcript</h2>
-          <div className="bg-gray-800 rounded-lg p-4">
-            <p className="text-gray-300 text-sm leading-relaxed">
-              Alright, so I&apos;m here in Unit 204B looking at this toilet issue. As you can see here, when I flush the toilet... there we go... you can hear that the water just keeps running. Let me lift up the tank lid here... okay, so you can have a better view - there&apos;s the rubber piece here at the bottom - it&apos;s not sealing properly against the flush seat. You can see it&apos;s warped on the edges. The chain length looks okay, but I think we need to replace this flapper entirely. Also notice the water level is fine, so the fill valve is working correctly. This is a pretty straightforward repair - should take about 15-20 minutes once we get the right parts. I&apos;ll need a new flapper valve that fits this Kohler model and maybe some cleaning supplies to get that mineral buildup off the seat.
-            </p>
+        {getAudioTranscription() && (
+          <div className="mb-8">
+            <h2 className="text-gray-400 text-sm mb-2">Audio transcript</h2>
+            <div className="bg-gray-800 rounded-lg p-4">
+              <p className="text-gray-300 text-sm leading-relaxed">
+                {getAudioTranscription()}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </main>
 
       {/* Fixed Bottom Buttons */}

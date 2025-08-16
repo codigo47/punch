@@ -355,9 +355,51 @@ export async function PATCH(
     console.log(`Task updated with AI analysis`);
     console.log('============================================\n');
 
+    // Prepare file URLs for frontend
+    const filesWithUrls = task.task_files.map(taskFile => {
+      const file = taskFile.file;
+      // Convert file path to public URL
+      const relativePath = file.path.replace(/^\.files\//, '');
+      const publicUrl = `/api/files/${relativePath}`;
+      
+      return {
+        id: file.id,
+        filename: file.name,
+        type: file.type,
+        size: file.size,
+        url: publicUrl,
+        uploadedAt: file.created_at
+      };
+    });
+
+    // Find primary media for preview (video first, then first image)
+    const videos = filesWithUrls.filter(f => f.type === 'video');
+    const images = filesWithUrls.filter(f => f.type === 'image');
+    const primaryMedia = videos.length > 0 ? videos[0] : (images.length > 0 ? images[0] : null);
+
     return NextResponse.json({
       success: true,
-      task: updatedTask,
+      task: {
+        id: updatedTask.uuid,
+        title: updatedTask.title,
+        summary: updatedTask.summary,
+        description: updatedTask.description,
+        location: updatedTask.location,
+        street: updatedTask.street,
+        state: updatedTask.state,
+        zip: updatedTask.zip,
+        trade: updatedTask.trade,
+        priority: updatedTask.priority,
+        status: updatedTask.status,
+        projectName: updatedTask.project_name,
+        assignor: updatedTask.assignor,
+        assignee: updatedTask.assignee,
+        dueDate: updatedTask.due_date,
+        createdAt: updatedTask.created_at,
+        updatedAt: updatedTask.updated_at
+      },
+      files: filesWithUrls,
+      primaryMedia: primaryMedia,
       analysis: analysisResults,
       aiGeneratedData: {
         title: parsedAnalysis.title,
