@@ -97,7 +97,7 @@ export default function Home() {
       title: "Repair garage door opener",
       location: "Unit 415B Garage",
       dueDate: "2025-01-22",
-      image: "https://images.unsplash.com/photo-1558436287-ae0a063eb128?w=400&h=300&fit=crop",
+      image: "https://images.unsplash.com/photo-1448630360428-65456885c650?w=400&h=300&fit=crop",
       summary: "Garage door opener malfunction - remote not working",
       description: "Garage door opener responds intermittently to remote control. Sometimes requires multiple button presses. Motor sounds normal when operating. Likely issue with remote signal receiver or battery in remote needs replacement. May need to reprogram remote.",
       project: "180 Maiden Lane",
