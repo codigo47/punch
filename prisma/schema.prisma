@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Domain models ---
+
+model Task {
+
+  uuid         String   @id @default(uuid()) @db.Uuid
+  title        String
+  summary      String
+  description  String
+  location     String   @db.Text
+  project_name String
+  street       String
+  state        String
+  zip          String
+  trade        String   @db.Text
+  due_date     DateTime
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  priority     String
+  status       String
+  assignor     String
+  assignee     String
+
+  task_files TaskFile[]
+
+  @@map("task")
+}
+
+model File {
+
+  uuid       String   @id @default(uuid()) @db.Uuid
+  name       String
+  path       String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  type       FileType
+
+  task_files TaskFile[]
+
+  @@map("file")
+}
+
+model TaskFile {
+
+  task_id String @db.Uuid
+  file_id String @db.Uuid
+
+  task Task @relation(fields: [task_id], references: [uuid])
+  file File @relation(fields: [file_id], references: [uuid])
+
+  @@id([task_id, file_id])
+  @@map("task_file")
+}
+
+enum FileType {
+  image
+  video
+  audio
+}
