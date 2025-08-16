@@ -578,31 +578,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Floating Action Buttons */}
-            <div className="fixed bottom-24 right-4 flex flex-col gap-4">
-              <div className="flex flex-col items-center">
-                <button className="w-14 h-14 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 transition-colors flex items-center justify-center">
-                  <span className="text-xl font-bold">4</span>
-                </button>
-                <span className="text-xs mt-1 text-center">Activity</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <button className="w-14 h-14 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 transition-colors flex items-center justify-center">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m9.032 4.026a9.001 9.001 0 01-7.432 0m9.032-4.026A9.001 9.001 0 0112 3c-4.474 0-8.268 3.12-9.032 7.326m0 0A9.001 9.001 0 0012 21c4.474 0 8.268-3.12 9.032-7.326" />
-                  </svg>
-                </button>
-                <span className="text-xs mt-1 text-center">Share</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <button className="w-14 h-14 rounded-full bg-orange-500 hover:bg-orange-600 transition-colors flex items-center justify-center">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </button>
-                <span className="text-xs mt-1 text-center text-orange-300">{selectedTask.status || 'In Progress'}</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -712,6 +687,32 @@ export default function Home() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Floating Action Buttons */}
+      <div className="fixed bottom-24 right-4 flex flex-col gap-4 z-40">
+        <div className="flex flex-col items-center">
+          <button className="w-14 h-14 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 transition-colors flex items-center justify-center">
+            <span className="text-xl font-bold">4</span>
+          </button>
+          <span className="text-xs mt-1 text-center text-white">Activity</span>
+        </div>
+        <div className="flex flex-col items-center">
+          <button className="w-14 h-14 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 transition-colors flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m9.032 4.026a9.001 9.001 0 01-7.432 0m9.032-4.026A9.001 9.001 0 0112 3c-4.474 0-8.268 3.12-9.032 7.326m0 0A9.001 9.001 0 0012 21c4.474 0 8.268-3.12 9.032-7.326" />
+            </svg>
+          </button>
+          <span className="text-xs mt-1 text-center text-white">Share</span>
+        </div>
+        <div className="flex flex-col items-center">
+          <button className="w-14 h-14 rounded-full bg-orange-500 hover:bg-orange-600 transition-colors flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+          <span className="text-xs mt-1 text-center text-orange-300">{selectedTask.status || 'In Progress'}</span>
+        </div>
       </div>
 
       {/* Bottom Navigation */}
