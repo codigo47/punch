@@ -1,14 +1,84 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 
 export default function PublishTask() {
   const [dueDate, setDueDate] = useState("September 12, 2025");
+  const [isGenerating, setIsGenerating] = useState<boolean>(true);
+  const [taskId, setTaskId] = useState<string | null>(null);
+  
+  const searchParams = useSearchParams();
+
+  // Extract taskId from query string and process task
+  useEffect(() => {
+    const id = searchParams.get('taskId');
+    if (id) {
+      setTaskId(id);
+      processTaskWithAI(id);
+    } else {
+      // No taskId, just show loading for demo
+      setTimeout(() => {
+        setIsGenerating(false);
+      }, 2000);
+    }
+  }, [searchParams]);
+
+  const processTaskWithAI = async (taskId: string) => {
+    try {
+      const response = await fetch(`/api/tasks/${taskId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'process_with_ai'
+        })
+      });
+
+      const result = await response.json();
+      
+      if (response.ok) {
+        console.log('Task processed with AI:', result);
+      } else {
+        console.error('Failed to process task:', result.error);
+      }
+    } catch (error) {
+      console.error('Error processing task:', error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white" suppressHydrationWarning>
+    <div className="min-h-screen bg-gray-900 text-white relative" suppressHydrationWarning>
+      {/* Loading Popup */}
+      {isGenerating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-gray-800 rounded-2xl p-8 flex flex-col items-center space-y-4 shadow-2xl border border-gray-700">
+            {/* Spinner */}
+            <div className="relative">
+              <div className="w-16 h-16 border-4 border-gray-600 rounded-full"></div>
+              <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-cyan-500 border-r-pink-500 rounded-full animate-spin"></div>
+            </div>
+            
+            {/* Text */}
+            <div className="text-center">
+              <p className="text-white text-lg font-medium">Generating task context</p>
+              <p className="text-gray-400 text-sm mt-1">Please wait...</p>
+            </div>
+            
+            {/* Progress dots */}
+            <div className="flex space-x-1">
+              <div className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+              <div className="w-2 h-2 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+              <div className="w-2 h-2 bg-cyan-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <header className="flex items-center p-4 border-b border-gray-800">
         <Link href="/generate-task" className="mr-4">
